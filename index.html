@@ -152,6 +152,10 @@ button,input{font:inherit;color:inherit}
 .about h2{font-size:.95rem;margin:0 0 6px;color:var(--ink)}
 .about p{margin:0 0 8px}
 .home-foot{font-size:.82rem;color:var(--muted);margin-top:4px}
+.site-links{display:flex;flex-wrap:wrap;justify-content:center;gap:0 4px;font-size:.8rem}
+.site-links a{color:var(--muted);padding:8px;text-underline-offset:3px}
+.site-links a:hover,.site-links a:focus-visible{color:var(--ink)}
+.site-links a[hidden]{display:none}
 .fb-link{font-size:.84rem;color:var(--muted);text-decoration:none;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(3,22,38,.3)}
 .fb-link b{color:var(--accent)}
 .fb-link:hover,.fb-link:focus-visible{border-color:rgba(127,240,216,.6);outline:none}
@@ -884,6 +888,9 @@ html.touch .mini-kb{display:flex;flex-direction:column;gap:7px;margin-top:auto;f
       <p>Craicillion is a free daily word game for Ireland. Every day there's a new dive of 7 prompts, the same for everyone: name an Irish county, a packet of crisps, a DART stop, a GAA county nickname, a Leaving Cert subject and loads more. You get 25 seconds of air for each one.</p>
       <p>Everyone says Dublin. The rarer your answer, the more points you score and the deeper Séamus the seal dives, from the Forty Foot past Selkie Waters and Manannán's Hall, all the way to Tír fo Thuinn, the land under the wave. It's like Wordle, but Irish, and the obvious answer won't get you far. Share your squares with the group chat and come back tomorrow for a new dive.</p>
     </details>
+    <nav class="site-links" aria-label="More about Craicillion">
+      <a href="how-to-play.html">Full rules</a><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="#" id="privacy-settings" role="button" hidden>Privacy settings</a>
+    </nav>
   </section>
 
   <!-- ================= GAME ================= -->
@@ -16169,6 +16176,18 @@ function startAnalytics() {
 }
 // Count an action (dive started, dive finished, shared...) as an event in the dashboard
 function track(name) { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: name, title: name, event: true }); } catch {} }
+/* ---------- Privacy settings ----------
+   Reopens Google's consent message so players can change their answer.
+   The link stays hidden unless Google says consent rules apply to this visitor. */
+function startPrivacyLink() {
+  const fc = (window.googlefc = window.googlefc || {});
+  fc.callbackQueue = fc.callbackQueue || [];
+  fc.callbackQueue.push({ CONSENT_API_READY: () => {
+    if (typeof window.__tcfapi !== "function") return;
+    window.__tcfapi("addEventListener", 0, (tc, ok) => { $("#privacy-settings").hidden = !(ok && tc && tc.gdprApplies); });
+  } });
+  $("#privacy-settings").onclick = (e) => { e.preventDefault(); if (window.googlefc.showRevocationMessage) window.googlefc.showRevocationMessage(); };
+}
 /* ---------- Feedback (mailto) ---------- */
 const FEEDBACK_EMAIL = "craicillion@gmail.com";
 function mailto(subject, body = "") {
@@ -16546,7 +16565,7 @@ function fitViewport() {
 
 /* ---------- Wire up ---------- */
 function init() {
-  startAnalytics();
+  startAnalytics(); startPrivacyLink();
   makeBubbles(); fillHowTo();
   document.addEventListener("click", (e) => { const a = e.target.closest && e.target.closest('a[href^="mailto:"]'); if (a) track(a.classList.contains("res-report") ? "feedback-missing-answer" : "feedback"); });
   $("#start-btn").onclick = startDaily;
