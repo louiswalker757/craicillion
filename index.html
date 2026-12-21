@@ -374,6 +374,19 @@ body.in-game .scene-snow{opacity:.55}
 .sheet-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .sheet p,.sheet li{line-height:1.5}
 .sheet ul{padding-left:1.1em;margin:8px 0}
+#intro-title{font-family:inherit;font-weight:800;font-size:1.7rem}   /* plain font: the Irish-style "t" reads like a "c" */
+.sheet .intro-q{margin:0;font-size:1.35rem;font-weight:700;text-align:center}
+.sheet .intro-tip{margin:4px 0 0;text-align:center;font-size:.92rem}
+.intro-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.intro-opt{appearance:none;font:inherit;color:var(--ink);cursor:pointer;min-height:64px;padding:12px 8px;border-radius:16px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.1);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.intro-opt b{font-size:1.1rem}
+.intro-opt small{font-size:.82rem;color:#d3ecee}
+.intro-opt:hover:not(:disabled){background:rgba(255,255,255,.18)}
+.intro-opt:disabled{cursor:default;border-color:var(--line)}
+.intro-opt.picked{border:2px solid var(--tc);background:rgba(255,255,255,.16)}
+.sheet .intro-msg{margin:0;font-weight:700;color:var(--accent)}
+#intro-start{width:100%;margin-top:2px}
+.intro-link{appearance:none;border:0;background:none;color:var(--muted);font:inherit;font-size:.9rem;text-decoration:underline;text-underline-offset:3px;cursor:pointer;display:block;margin:8px auto 0;padding:8px}
 .tier-table{width:100%;border-collapse:collapse;margin:8px 0 4px;font-size:.95rem}
 .tier-table td{padding:8px 4px;border-bottom:1px solid var(--line);vertical-align:middle}
 .tier-table td:last-child{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
@@ -578,6 +591,14 @@ body.low-air #air-vig{opacity:1;animation:vig .8s ease-in-out infinite}
 .btn-primary::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.6) 50%,transparent 65%);transform:translateX(-130%);animation:shine 5s ease-in-out 1.2s infinite;pointer-events:none}
 @keyframes shine{0%,62%{transform:translateX(-130%)}82%,100%{transform:translateX(130%)}}
 .btn-ghost{background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.05));box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+#start-btn{flex-direction:column;gap:1px;padding:13px 22px 14px;font-size:1.4rem;line-height:1.2;font-weight:800}
+#start-btn small{font-size:.92rem;opacity:.85}
+#home .tagline b{color:var(--ink)}
+/* darker glass behind the smaller buttons, so their text is easier to read */
+.home-row .btn{background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.03)),rgba(3,30,48,.6)}
+.home-row .btn:hover{background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.08)),rgba(3,30,48,.6)}
+.mode-row .rr-feature{--glass:rgba(3,30,48,.68)}
+.mode-row .rr-f-text small{color:#d3ecee}
 .home-row .btn svg{width:34px;height:34px;padding:7px;border-radius:11px;background:rgba(255,255,255,.12);margin-bottom:3px}
 /* today card */
 .today{width:100%;max-width:340px;display:flex;flex-direction:column;gap:12px;padding:14px 16px;text-align:left}
@@ -853,7 +874,7 @@ html.touch .mini-kb{display:flex;flex-direction:column;gap:7px;margin-top:auto;f
     </div>
     <h1 class="logo" id="home-title">Craicillion</h1>
     <div class="logo-sub"><span class="knot"></span><span class="logo-sub-t">The daily Irish word game</span><span class="knot"></span></div>
-    <p class="tagline">Dive off the Forty Foot. Say the answer nobody else would.</p>
+    <p class="tagline"><b>7 questions. 25 seconds each.</b><br>The rarer your answer, the deeper you dive.</p>
     <div class="today card today-top">
       <div class="today-stats">
         <div><b id="home-streak">0</b><span>Streak</span></div>
@@ -862,7 +883,7 @@ html.touch .mini-kb{display:flex;flex-direction:column;gap:7px;margin-top:auto;f
       </div>
     </div>
     <div class="home-actions">
-      <button class="btn btn-primary" id="start-btn"><span class="ga">Tosaigh</span><small>Start the Dive</small></button>
+      <button class="btn btn-primary" id="start-btn"><span>Start the Dive</span><small class="ga">Tosaigh</small></button>
       <div class="mode-row">
       <button class="rr-feature card" id="rarer-btn" aria-label="Which is Rarer? Limited time mode">
         <span class="ltm-ribbon" aria-hidden="true"><i class="ltm-dot"></i>Limited time</span>
@@ -1107,6 +1128,24 @@ html.touch .mini-kb{display:flex;flex-direction:column;gap:7px;margin-top:auto;f
 <div class="ad ad-side ad-right" data-ad="right"></div>
 
 <!-- ================= HOW TO PLAY ================= -->
+<!-- ================= FIRST VISIT: ONE QUICK EXAMPLE ================= -->
+<div class="modal" id="intro" role="dialog" aria-modal="true" aria-labelledby="intro-title">
+  <div class="sheet">
+    <div class="sheet-head"><div><h2 id="intro-title">How to Play</h2><div class="muted">Fáilte! Here's a quick example</div></div>
+      <button class="icon-btn" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="knot" style="margin:12px 0"></div>
+    <p class="intro-q">Name an Irish county</p>
+    <p class="muted intro-tip" id="intro-tip">Rare answers score more. Tap the one you think the fewest people would say.</p>
+    <div class="intro-opts" id="intro-opts"></div>
+    <div id="intro-after" hidden>
+      <p class="intro-msg" id="intro-msg" role="status"></p>
+      <p><b>The rarer your answer, the deeper Séamus dives.</b> You get 7 questions and type your own answers, with 25 seconds for each.</p>
+      <button class="btn btn-primary" id="intro-start">Start Today's Dive</button>
+    </div>
+    <button class="intro-link" id="intro-rules">See the full rules</button>
+  </div>
+</div>
+
 <div class="modal" id="howto" role="dialog" aria-modal="true" aria-labelledby="howto-title">
   <div class="sheet">
     <div class="sheet-head"><div><h2 id="howto-title">Conas imirt</h2><div class="muted">How to play</div></div>
@@ -15580,9 +15619,9 @@ function renderHome() {
   $("#home-best").textContent = fmtM(st.best);
   $("#home-played").textContent = st.played;
   const btn = $("#start-btn");
-  if (daily.done) btn.innerHTML = `<span class="ga">Do thorthaí</span><small>See today's results</small>`;
-  else if (daily.idx > 0) btn.innerHTML = `<span class="ga">Lean ar aghaidh</span><small>Resume dive · ${daily.idx + 1}/${PROMPTS_PER_DIVE}</small>`;
-  else btn.innerHTML = `<span class="ga">Tosaigh</span><small>Start the Dive</small>`;
+  if (daily.done) btn.innerHTML = `<span>See today's results</span><small class="ga">Do thorthaí</small>`;
+  else if (daily.idx > 0) btn.innerHTML = `<span>Resume dive · ${daily.idx + 1}/${PROMPTS_PER_DIVE}</span><small class="ga">Lean ar aghaidh</small>`;
+  else btn.innerHTML = `<span>Start the Dive</span><small class="ga">Tosaigh</small>`;
   btn.classList.toggle("cta", !daily.done);
   const hist = store.get(K_STATS, { history: {} }).history, ti = dayIndex(key), li = dayIndex(LAUNCH_DATE);
   $("#home-week").innerHTML = Array.from({ length: 7 }, (_, k) => { const di = ti - 6 + k, dk = new Date(di * 864e5).toISOString().slice(0, 10), rec = hist[dk];
@@ -15641,7 +15680,8 @@ function enterGame() {
 function renderPips() {
   const g = cur(); const box = $("#pips");
   const done = g.results.length;
-  $("#g-step").textContent = `${Math.min(done + 1, PROMPTS_PER_DIVE)}/${PROMPTS_PER_DIVE}`;
+  // stay on this question while its result is showing; move on when the next one appears
+  $("#g-step").textContent = `${Math.max(1, Math.min(phase === "answering" ? done + 1 : done, PROMPTS_PER_DIVE))}/${PROMPTS_PER_DIVE}`;
   box.innerHTML = Array.from({ length: PROMPTS_PER_DIVE }, (_, i) => { const r = g.results[i];
     const hideNow = phase === "diving" && i === done - 1;
     return `<span class="pip ${r && !hideNow ? (r.tier || "miss") : (i === done && phase === "answering") || hideNow ? "now" : ""}"></span>`; }).join("");
@@ -16040,10 +16080,13 @@ function shareText() {
   const g = mode === "archive" && arch ? arch : daily;
   const pts = totalPts(g), m = pts * 10, lm = landmarkFor(m);
   const tag = g === arch && !arch.onTheDay ? " (archive)" : "";
-  return `Craicillion #${g.dive}${tag} 🦭\nDived ${m.toLocaleString("en-IE")}m — reached ${lm.name}\n${g.results.map((r) => (r.tier ? TIERS[r.tier].emoji : "❌")).join("")}\n${SHARE_URL}`;
+  const streak = g === daily && daily.done ? computeStats().curStreak : 0;
+  return `Craicillion #${g.dive}${tag} 🦭\nDived ${m.toLocaleString("en-IE")}m — reached ${lm.name}\n${g.results.map((r) => (r.tier ? TIERS[r.tier].emoji : "❌")).join("")}\n${streak >= 2 ? `🔥 ${streak}-day streak\n` : ""}Can you beat me?\n${SHARE_URL}`;
 }
 async function share(text = shareText()) {
   track(/Which is Rarer/.test(text) ? "share-rarer" : /Real or Fake/.test(text) ? "share-realfake" : /Mini/.test(text) ? "share-mini" : "share");
+  // phones: open the share menu (WhatsApp, Messages...). Closing it without picking anything is fine
+  if (navigator.share && matchMedia("(pointer:coarse)").matches) { try { await navigator.share({ text }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
   try { await navigator.clipboard.writeText(text); return toast("Copied! Paste it in the group chat 🦭"); } catch {}
   try { const ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
     document.body.appendChild(ta); ta.select(); const ok = document.execCommand("copy"); ta.remove(); if (ok) return toast("Copied! Paste it in the group chat 🦭"); } catch {}
@@ -16620,6 +16663,24 @@ function fillHowTo() {
   $("#lm-table").innerHTML = LANDMARKS.map((l) => `<span>${l.m.toLocaleString("en-IE")} m</span><span>${esc(l.name)}</span>`).join("");
 }
 
+/* ---------- First visit: one quick example ----------
+   Uses the real scores from the "counties" prompt. */
+const INTRO_ANSWERS = ["Dublin", "Cavan", "Longford", "Mayo"];
+function fillIntro() {
+  const p = promptById("counties"), opts = INTRO_ANSWERS.map((n) => p.answers.find((x) => x.a === n));
+  $("#intro-opts").innerHTML = opts.map((o) => `<button class="intro-opt"><b>${esc(o.a)}</b></button>`).join("");
+  $("#intro-tip").hidden = false; $("#intro-after").hidden = true;
+  const btns = [...document.querySelectorAll(".intro-opt")], best = Math.max(...opts.map((o) => TIERS[o.tier].pts));
+  btns.forEach((b, k) => (b.onclick = () => {
+    btns.forEach((x, i) => { const t = TIERS[opts[i].tier]; x.disabled = true; x.classList.toggle("picked", i === k); x.style.setProperty("--tc", `var(--t-${opts[i].tier})`);
+      x.insertAdjacentHTML("beforeend", `<span class="badge ${opts[i].tier}">${icon(opts[i].tier)} ${esc(t.name)}</span><small>${t.pts} points · ${fmtM(t.pts * 10)}</small>`); });
+    const pts = TIERS[opts[k].tier].pts;
+    $("#intro-msg").textContent = pts === best ? `Maith thú! ${opts[k].a} is the rarest of the four.` : pts === 10 ? `Everyone says ${opts[k].a}. Longford would've got you much deeper.` : `Not bad! ${opts[k].a} beats Dublin, but Longford goes deeper.`;
+    $("#intro-tip").hidden = true; $("#intro-after").hidden = false; $("#intro-start").focus({ preventScroll: true });
+    $("#intro-start").scrollIntoView({ block: "nearest" });
+  }));
+}
+
 /* ---------- Keyboard-safe viewport ---------- */
 function fitViewport() {
   const vv = window.visualViewport; const r = document.documentElement.style;
@@ -16634,6 +16695,8 @@ function init() {
   makeBubbles(); fillHowTo();
   document.addEventListener("click", (e) => { const a = e.target.closest && e.target.closest('a[href^="mailto:"]'); if (a) track(a.classList.contains("res-report") ? "feedback-missing-answer" : "feedback"); });
   $("#start-btn").onclick = startDaily;
+  $("#intro-start").onclick = () => { $("#intro").classList.remove("open"); startDaily(); };
+  $("#intro-rules").onclick = () => { $("#intro").classList.remove("open"); openModal("howto"); };
   $("#free-btn").onclick = startFree; $("#res-free").onclick = () => (mode === "free" ? continueFree() : startFree());
   $("#howto-btn").onclick = () => openModal("howto");
   $("#stats-btn").onclick = () => openModal("stats"); $("#res-stats").onclick = () => openModal("stats");
@@ -16713,7 +16776,7 @@ function init() {
     if (k !== lastKey) { lastKey = k; if (!$("#game").classList.contains("active") || mode === "daily") { if (mode === "daily" && phase !== "idle") toast("A new dive has started!"); mode = "daily"; renderHome(); } }
   }, 1000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden && todayKey() !== (daily && daily.date) && !(mode !== "daily" && phase !== "idle")) renderHome(); });
-  if (!store.get("craicillion:seen-howto", false)) { store.set("craicillion:seen-howto", true); setTimeout(() => openModal("howto"), 350); }
+  if (!store.get("craicillion:seen-howto", false)) { store.set("craicillion:seen-howto", true); setTimeout(() => { fillIntro(); openModal("intro"); }, 350); }
   renderHome();
 }
 window.__craicillion = { MINIS, miniState: () => mini, RF_REAL, RF_FAKE, rfCur: () => rf && rf.cur, phase: () => phase, rarerPool, percentileFor, norm, matchAnswer, promptIdsForDive, diveNumber, todayKey, dateForDive, PROMPTS, TIERS, parseNumberGuess, scoreNumber, shareText: () => shareText() };
