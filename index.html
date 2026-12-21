@@ -152,6 +152,29 @@ button,input{font:inherit;color:inherit}
 .about h2{font-size:.95rem;margin:0 0 6px;color:var(--ink)}
 .about p{margin:0 0 8px}
 .home-foot{font-size:.82rem;color:var(--muted);margin-top:4px}
+/* ---------- Ad spaces (filled by AdSense or our own Imposteroo ads, see AD_SLOTS and HOUSE_LIVE) ----------
+   Sides: home and results only, at the window edges, when there's room beside the game.
+   Results: used instead on phones and smaller windows. Never shown while playing.
+   Home: one small banner, phones only. */
+.ad{display:none;flex-direction:column;align-items:center;gap:4px}
+.ad-label{font-size:.7rem;color:var(--ink);line-height:1.2;text-shadow:0 1px 3px rgba(0,30,40,.6)}
+.ad-side{position:fixed;z-index:2;top:50%;width:160px;transform:translateY(-50%)}
+.ad-left{left:10px}
+.ad-right{right:10px}
+.ad-results{margin:24px 0 48px}
+.ad-box{display:grid;place-items:center;text-align:center;background:#8d979c;color:#17242b;font-weight:700;font-size:.9rem;line-height:1.4;border-radius:4px}
+.ad:has(ins[data-ad-status="unfilled"]){visibility:hidden}
+.ad-results:has(ins[data-ad-status="unfilled"]){display:none!important}
+.ad-home{margin:14px 0}
+.ad-house,.ad-house img{display:block;border-radius:6px}
+.ad-house:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.ad-home:has(ins[data-ad-status="unfilled"]){display:none!important}
+body.ads-on .ad-results{display:flex}
+@media (min-width:352px) and (max-width:699px){body.ads-on .ad-home{display:flex}}
+@media (min-width:1220px) and (min-height:660px){
+  body.ads-on .ad-results{display:none}
+  body.ads-on[data-screen="home"] .ad-side,body.ads-on[data-screen="results"] .ad-side{display:flex}
+}
 .site-links{display:flex;flex-wrap:wrap;justify-content:center;gap:0 4px;font-size:.8rem}
 .site-links a{color:var(--muted);padding:8px;text-underline-offset:3px}
 .site-links a:hover,.site-links a:focus-visible{color:var(--ink)}
@@ -880,6 +903,7 @@ html.touch .mini-kb{display:flex;flex-direction:column;gap:7px;margin-top:auto;f
       <div class="today-result" id="home-today" hidden></div>
       <div class="week" id="home-week" aria-label="Your last 7 days"></div>
     </div>
+    <div class="ad ad-home" data-ad="home"></div>
     <p class="home-foot" id="home-foot"></p>
     <a class="fb-link" id="home-feedback" href="#">💌 Feedback or ideas? <b>Write to Séamus</b></a>
     <details class="about">
@@ -1063,6 +1087,7 @@ html.touch .mini-kb{display:flex;flex-direction:column;gap:7px;margin-top:auto;f
       <div class="res-next" id="res-next"></div>
     </div>
     <div class="card"><ul class="res-list" id="res-list"></ul></div>
+    <div class="ad ad-results" data-ad="results"></div>
     <div class="res-actions">
       <div class="row">
         <button class="btn btn-ghost" id="res-home">Home</button>
@@ -1078,6 +1103,8 @@ html.touch .mini-kb{display:flex;flex-direction:column;gap:7px;margin-top:auto;f
     <div style="height:8px;flex:none"></div>
   </section>
 </main>
+<div class="ad ad-side ad-left" data-ad="left"></div>
+<div class="ad ad-side ad-right" data-ad="right"></div>
 
 <!-- ================= HOW TO PLAY ================= -->
 <div class="modal" id="howto" role="dialog" aria-modal="true" aria-labelledby="howto-title">
@@ -15532,6 +15559,7 @@ function show(id) {
   document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("active", s.id === id));
   if (id !== "game") { $("#answer").blur(); stopTimer(); phase = "idle"; }
   document.body.classList.toggle("in-game", id === "game");
+  document.body.dataset.screen = id; fillAds();
   if (id !== "game" && document.body.classList.contains("submerged")) { document.documentElement.style.setProperty("--sub-dur", "1.2s"); document.documentElement.style.setProperty("--sub-ease", "cubic-bezier(.2,.7,.3,1)"); document.body.classList.remove("submerged"); }
   if (id !== "home") { const sb = $("#seal-bubble"); if (sb) sb.classList.remove("show", "out"); const sw = $("#home-seal-wrap"); if (sw) sw.classList.remove("talking"); }
   if (id !== "mini" && typeof mini !== "undefined" && mini && !mini.solved && mini.t0) { miniStopClock(); miniSave(); }
@@ -16178,6 +16206,41 @@ function startAnalytics() {
 }
 // Count an action (dive started, dive finished, shared...) as an event in the dashboard
 function track(name) { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: name, title: name, event: true }); } catch {} }
+/* ---------- Ads ----------
+   Paste the ad unit numbers from AdSense (data-ad-slot="...") between the quotes below.
+   While a space is empty, our own Imposteroo ad shows there (see HOUSE_LIVE).
+   To see grey boxes instead, open the game on your own computer with ?ads=preview on the end. */
+const AD_CLIENT = "ca-pub-8775053890788907";
+const AD_SLOTS = { left: "", right: "", results: "", home: "" };
+const AD_SIZES = { left: [160, 600], right: [160, 600], results: [300, 250], home: [320, 50] };
+const AD_LOCAL = /^(localhost|127\.0\.0\.1|)$/.test(location.hostname);
+const AD_PREVIEW = AD_LOCAL && /[?&]ads=preview\b/.test(location.search);
+/* Our own ads for Imposteroo. They fill any space that has no AdSense number yet.
+   false = players don't see them. To see them on your own computer, add ?ads=imposteroo to the end. */
+const HOUSE_LIVE = true;
+const HOUSE_ON = HOUSE_LIVE || (AD_LOCAL && /[?&]ads=imposteroo\b/.test(location.search));
+const HOUSE_URL = "https://imposteroo.com/";
+const HOUSE_ALT = { purple: "How many pigeons could you take in a fight?", yellow: "One of your friends is the imposter." };
+const HOUSE_ADS = { left: ["purple", "tall"], right: ["yellow", "tall"], results: ["purple", "box"], home: ["yellow", "strip"] };
+// Fills each space once, the first time it's actually on screen (AdSense can't size a hidden ad)
+function fillAds() {
+  if (!AD_PREVIEW && !HOUSE_ON && !Object.values(AD_SLOTS).some(Boolean)) return;
+  document.body.classList.add("ads-on");
+  document.querySelectorAll(".ad").forEach((el) => {
+    const k = el.dataset.ad, [w, h] = AD_SIZES[k], size = `width:${w}px;height:${h}px`;
+    if (!AD_PREVIEW && !HOUSE_ON && !AD_SLOTS[k]) { el.style.display = "none"; return; }
+    if (el.dataset.filled || !el.getClientRects().length) return;   // no boxes = hidden
+    el.dataset.filled = "1";
+    if (AD_PREVIEW) { el.innerHTML = `<span class="ad-label">Advertisement</span><div class="ad-box" style="${size}">Ad space<br>${w} × ${h}</div>`; return; }
+    if (!AD_SLOTS[k]) {   // opens in a new tab, so nobody loses their place in the game
+      const [c, shape] = HOUSE_ADS[k];
+      el.innerHTML = `<span class="ad-label">Advertisement</span><a class="ad-house" href="${HOUSE_URL}" target="_blank" rel="noopener"><img src="imposteroo/${c}-${shape}.png" width="${w}" height="${h}" alt="Imposteroo, free party phone games. ${HOUSE_ALT[c]} Play free (opens in a new tab)"></a>`;
+      return;
+    }
+    el.innerHTML = `<span class="ad-label">Advertisement</span><ins class="adsbygoogle" style="display:inline-block;${size}" data-ad-client="${AD_CLIENT}" data-ad-slot="${AD_SLOTS[k]}"${AD_LOCAL ? ' data-adtest="on"' : ""}></ins>`;
+    try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch {}
+  });
+}
 /* ---------- Privacy settings ----------
    Reopens Google's consent message so players can change their answer.
    The link stays hidden unless Google says consent rules apply to this visitor. */
@@ -16641,7 +16704,7 @@ function init() {
     if (e.key === "Enter" && phase === "feedback" && document.activeElement !== $("#answer") && !document.querySelector(".modal.open")) { e.preventDefault(); advance(); }
   });
   if (window.visualViewport) { visualViewport.addEventListener("resize", fitViewport); visualViewport.addEventListener("scroll", fitViewport); }
-  window.addEventListener("resize", fitViewport); fitViewport();
+  window.addEventListener("resize", () => { fitViewport(); fillAds(); }); fitViewport();
   // midnight rollover + countdowns
   let lastKey = todayKey();
   setInterval(() => {
